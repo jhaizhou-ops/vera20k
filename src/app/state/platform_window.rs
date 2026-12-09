@@ -76,9 +76,15 @@ impl PlatformWindow {
         self.winit().is_some_and(|window| window.has_focus())
     }
 
+    /// HarmonyOS has no X11: winit's focus events are the whole story.
+    #[cfg(target_env = "ohos")]
+    pub(crate) fn has_x11_input_focus(&self) -> bool {
+        false
+    }
+
     /// X11's input focus stays on the window during a global shortcut's
     /// keyboard grab, even though winit reports `Focused(false)`.
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(target_env = "ohos")))]
     pub(crate) fn has_x11_input_focus(&self) -> bool {
         use raw_window_handle::{
             HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,

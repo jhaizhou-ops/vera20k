@@ -214,7 +214,15 @@ image = { version = "0.25", default-features = false, features = ["png", "ico"] 
 # (same team behind cpal). Covers all RA2 needs: SFX, music, volume control.
 # Playback only: the engine decodes its own audio and hands rodio PCM buffers, so
 # rodio's decoders (symphonia), dither and microphone recording stay off.
-rodio = { version = "0.22", default-features = false, features = ["playback"] }
+rodio = { version = "0.22", default-features = false }
+
+# CPAL playback everywhere CPAL has a host. HarmonyOS has none (its
+# target_os is "linux", which would pick ALSA): it plays the same rodio mixer
+# through OHAudio instead (src/audio/ohos_output.rs).
+[target.'cfg(not(target_env = "ohos"))'.dependencies.rodio]
+version = "0.22"
+default-features = false
+features = ["playback"]
 
 [target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # Identify a selected save even through a hard link or symlink.
@@ -253,7 +261,7 @@ wgpu = { version = "31.0.1", features = ["webgl"] }
 # existing core dependency already pins the same libc version in Cargo.lock.
 libc = "0.2"
 
-[target.'cfg(target_os = "linux")'.dependencies]
+[target.'cfg(all(target_os = "linux", not(target_env = "ohos")))'.dependencies]
 # Read X11 input focus independently of keyboard grabs. Already used by winit.
 x11-dl = "2.21"
 
@@ -286,7 +294,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 # (Wayland through XWayland). Default features are off, which leaves out image
 # support and its `image` crate. arboard has no Android or browser backend, so
 # those builds have no clipboard.
-[target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
+[target.'cfg(any(target_os = "windows", target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))'.dependencies]
 arboard = { version = "3.7", default-features = false }
 
 # --- Windows memory allocator ---

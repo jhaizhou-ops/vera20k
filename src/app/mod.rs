@@ -52,6 +52,7 @@ mod cncnet;
 mod browser_lifecycle;
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) mod mobile_hud;
@@ -89,7 +90,7 @@ pub(crate) mod input;
 
 /// Android's hardware pointing-device bridge (the JNI entry point in the
 /// `vera20k-android` cdylib).
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 pub use input::android_back;
 #[cfg(target_os = "android")]
 pub use input::android_mouse;

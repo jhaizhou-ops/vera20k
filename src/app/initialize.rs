@@ -593,7 +593,7 @@ impl App {
         // names (StartupWMClass), so docks show its icon for the window.
         // Unset, Wayland has none and X11 takes the name the program was
         // started by: an AppImage's own file name, version included.
-        #[cfg(target_os = "linux")]
+        #[cfg(all(target_os = "linux", not(target_env = "ohos")))]
         {
             use winit::platform::wayland::WindowAttributesExtWayland as _;
             window_attrs = window_attrs.with_name("vera20k", "vera20k");

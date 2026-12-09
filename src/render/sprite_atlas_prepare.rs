@@ -96,10 +96,12 @@ pub(crate) fn prepare_sprite_atlas(
     // VERA-only, experimental (docs/en/picture-model-art.md): None unless some
     // art section declares Picture=.
     let mut picture_routes = PictureRoutes::new(art, rules, asset_manager, theater_name);
-    let browser_pictures = cfg!(all(
-        feature = "wasm",
-        target_arch = "wasm32",
-        target_os = "unknown"
+    // HarmonyOS runs the game on its UI thread, as a browser does, and ends
+    // an app whose UI thread is held 6 seconds: a map's HD pictures decode in
+    // the same bounded batches between frames.
+    let browser_pictures = cfg!(any(
+        all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"),
+        target_env = "ohos"
     ));
     let mut pictures = PictureSources::default();
     let mut object_sources = insert_new_object_keys(

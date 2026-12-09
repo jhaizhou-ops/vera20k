@@ -1,0 +1,13 @@
+# Build outputs and fetched packages.
+/build/
+/app/entry/libs/
+/app/oh_modules/
+/app/entry/oh_modules/
+/app/.hvigor/
+/app/build/
+/app/entry/build/
+/app/local.properties
+# The root ignores *.png; the app's icon and start-window images are sources.
+!/app/**/resources/**/*.png
+# The root ignores config.toml; this one is the cross-compile setup.
+!/lib_main/.cargo/config.toml

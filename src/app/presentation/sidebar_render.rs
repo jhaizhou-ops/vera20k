@@ -298,6 +298,7 @@ pub(crate) fn local_side_name<'a>(
 /// unknown sides fall back to the allied palette, like the HUD itself.
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) fn touch_hud_side(

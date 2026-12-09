@@ -1426,7 +1426,7 @@ impl RetailOptionsProfile {
     pub(crate) fn mouse_wheel_zoom(&self) -> bool {
         self.mouse_wheel_zoom
     }
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     pub(crate) fn touch_controls(&self) -> bool {
         self.touch_controls
     }
@@ -1648,10 +1648,10 @@ macro_rules! stored_box {
             C::YrOriginalStyle => $($borrow)+ $profile.yr_original_style,
             C::ShiftQueue => $($borrow)+ $profile.shift_queue,
             C::AutoRepair => $($borrow)+ $profile.auto_repair,
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             C::Ra2Mode => $($borrow)+ $profile.ra2_mode,
             C::MouseWheelZoom => $($borrow)+ $profile.mouse_wheel_zoom,
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             C::TouchControls => $($borrow)+ $profile.touch_controls,
             C::RightClickOrders => $($borrow)+ $profile.right_click_orders,
             C::MinimapBeacons => $($borrow)+ $profile.minimap_beacons,

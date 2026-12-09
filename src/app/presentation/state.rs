@@ -375,6 +375,7 @@ pub(crate) struct MatchPresentationState {
 impl MatchPresentationState {
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn radar_aperture(
@@ -776,6 +777,7 @@ impl TouchHudRects {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn is_empty(&self) -> bool {
@@ -785,6 +787,7 @@ impl TouchHudRects {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     fn normalize_rect(x: f32, y: f32, w: f32, h: f32) -> Option<[f32; 4]> {
@@ -804,6 +807,7 @@ impl TouchHudRects {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn set_drawer(&mut self, open: bool, x: f32, y: f32, w: f32, h: f32) {
@@ -817,6 +821,7 @@ impl TouchHudRects {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn set_dock(&mut self, open: bool, x: f32, y: f32, w: f32, h: f32) {
@@ -830,6 +835,7 @@ impl TouchHudRects {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn set_safe(&mut self, x: f32, y: f32, w: f32, h: f32) {
@@ -841,6 +847,7 @@ impl TouchHudRects {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn clear(&mut self) {

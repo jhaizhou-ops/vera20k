@@ -591,7 +591,7 @@ pub(crate) fn quick_match(protocol: Option<&NetworkSetupProtocol>) -> bool {
 }
 
 /// Android: Start Game's verify dialog `0x130` is up.
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 pub(crate) fn verify_up(protocol: Option<&NetworkSetupProtocol>) -> bool {
     wol::verify(protocol).is_some()
 }

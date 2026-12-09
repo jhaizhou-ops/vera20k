@@ -79,6 +79,7 @@ pub mod web;
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub mod touch_hud;

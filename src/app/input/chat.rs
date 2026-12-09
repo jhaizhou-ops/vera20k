@@ -408,6 +408,7 @@ thread_local! {
 /// opened.
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) fn open_touch_edit(state: &mut AppState) -> bool {
@@ -450,6 +451,7 @@ pub(crate) fn open_touch_edit(state: &mut AppState) -> bool {
 /// sends the edit.
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) fn send_line(state: &mut AppState, text: &str) {

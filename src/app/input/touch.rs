@@ -40,7 +40,7 @@
 // The module stays compiled on every host so its gestures keep their tests
 // there; only the call site is Windows-bound.
 #![cfg_attr(
-    target_os = "linux",
+    all(target_os = "linux", not(target_env = "ohos")),
     expect(dead_code, reason = "only the Windows input path calls it")
 )]
 
@@ -83,7 +83,7 @@ pub(crate) struct TouchOutput {
     /// current zoom to reach world pixels. `None` outside a two-finger pan.
     pub pan: Option<(f32, f32)>,
     /// Android HUD scale change around the two-finger centroid.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     pub pinch: Option<f32>,
     /// The touch HUD's long press, the finger resting where it landed: the
     /// caller shows what is under it or starts the select box there
@@ -91,6 +91,7 @@ pub(crate) struct TouchOutput {
     #[cfg_attr(
         not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )),
         expect(dead_code, reason = "only the touch HUD reads it")
@@ -100,6 +101,7 @@ pub(crate) struct TouchOutput {
     #[cfg_attr(
         not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )),
         expect(dead_code, reason = "only the touch HUD reads it")
@@ -133,7 +135,7 @@ enum Gesture {
     /// Two-finger camera pan; `last` is the previous centroid.
     Pan {
         last: PhysicalPosition<f64>,
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_env = "ohos"))]
         span: f64,
     },
     /// The touch HUD's long press, waiting for the caller: it shows what is
@@ -186,6 +188,7 @@ impl TouchMouseMapper {
     #[cfg_attr(
         not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )),
         expect(dead_code, reason = "only the touch HUD sets it")
@@ -200,6 +203,7 @@ impl TouchMouseMapper {
     #[cfg_attr(
         not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )),
         expect(dead_code, reason = "only the touch HUD sets it")
@@ -227,6 +231,7 @@ impl TouchMouseMapper {
     #[cfg_attr(
         not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )),
         expect(dead_code, reason = "only the touch HUD sets it")
@@ -250,6 +255,7 @@ impl TouchMouseMapper {
     #[cfg_attr(
         not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )),
         expect(dead_code, reason = "only the touch HUD sets it")
@@ -363,7 +369,7 @@ impl TouchMouseMapper {
         PhysicalPosition::new(sum.0 / count, sum.1 / count)
     }
 
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     fn finger_span(&self) -> f64 {
         let mut pair = self.fingers.iter().flatten();
         match (pair.next(), pair.next()) {
@@ -443,7 +449,7 @@ impl TouchMouseMapper {
             let centroid = self.centroid();
             self.gesture = Gesture::Pan {
                 last: centroid,
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 span: self.finger_span(),
             };
             [
@@ -511,13 +517,13 @@ impl TouchMouseMapper {
             // the camera moves against it.
             Gesture::Pan {
                 last,
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 span,
             } => {
                 let centroid = self.centroid();
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 let current_span = self.finger_span();
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 let (span, pinch) = if self.hud {
                     zoom::pinch_step(span, current_span, scale)
                 } else {
@@ -525,13 +531,13 @@ impl TouchMouseMapper {
                 };
                 self.gesture = Gesture::Pan {
                     last: centroid,
-                    #[cfg(target_os = "android")]
+                    #[cfg(any(target_os = "android", target_env = "ohos"))]
                     span,
                 };
                 TouchOutput {
                     events: [Some(Self::cursor_at(touch.device_id, centroid)), None, None],
                     pan: Some(((last.x - centroid.x) as f32, (last.y - centroid.y) as f32)),
-                    #[cfg(target_os = "android")]
+                    #[cfg(any(target_os = "android", target_env = "ohos"))]
                     pinch,
                     ..TouchOutput::default()
                 }
@@ -666,7 +672,7 @@ fn distance(a: PhysicalPosition<f64>, b: PhysicalPosition<f64>) -> f64 {
     (a.x - b.x).hypot(a.y - b.y)
 }
 
-#[cfg(any(target_os = "android", all(test, tests_app_input_d_z)))]
+#[cfg(any(target_os = "android", target_env = "ohos", all(test, tests_app_input_d_z)))]
 mod zoom;
 
 #[cfg(all(test, tests_app_input_d_z))]

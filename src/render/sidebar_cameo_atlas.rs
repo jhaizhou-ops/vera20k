@@ -190,6 +190,7 @@ fn collect_sidebar_cameos(
 #[cfg_attr(
     not(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     )),
     expect(dead_code, reason = "only the touch HUD reads it")

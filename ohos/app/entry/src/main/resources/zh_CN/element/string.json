@@ -1,0 +1,204 @@
+{
+  "string": [
+    {
+      "name": "EntryAbility_label",
+      "value": "VERA20k"
+    },
+    {
+      "name": "perm_reason_INTERNET",
+      "value": "用于局域网和在线联机"
+    },
+    {
+      "name": "hud_chat",
+      "value": "聊天"
+    },
+    {
+      "name": "hud_menu",
+      "value": "菜单"
+    },
+    {
+      "name": "hud_alert",
+      "value": "警报"
+    },
+    {
+      "name": "hud_base",
+      "value": "基地"
+    },
+    {
+      "name": "hud_build",
+      "value": "生产"
+    },
+    {
+      "name": "hud_orders",
+      "value": "命令"
+    },
+    {
+      "name": "hud_teams",
+      "value": "编队"
+    },
+    {
+      "name": "hud_units",
+      "value": "单位"
+    },
+    {
+      "name": "hud_powers",
+      "value": "超武"
+    },
+    {
+      "name": "hud_confirm",
+      "value": "确认"
+    },
+    {
+      "name": "hud_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "hud_select_all_type",
+      "value": "选择同类"
+    },
+    {
+      "name": "hud_select",
+      "value": "选择"
+    },
+    {
+      "name": "hud_close",
+      "value": "关闭"
+    },
+    {
+      "name": "hud_structures",
+      "value": "建筑"
+    },
+    {
+      "name": "hud_defences",
+      "value": "防御"
+    },
+    {
+      "name": "hud_infantry",
+      "value": "步兵"
+    },
+    {
+      "name": "hud_vehicles",
+      "value": "载具"
+    },
+    {
+      "name": "hud_aircraft",
+      "value": "飞机"
+    },
+    {
+      "name": "hud_power_values",
+      "value": "电力 %d / %d"
+    },
+    {
+      "name": "hud_empty",
+      "value": "暂无可用项"
+    },
+    {
+      "name": "hud_ready",
+      "value": "就绪"
+    },
+    {
+      "name": "hud_held",
+      "value": "暂停"
+    },
+    {
+      "name": "hud_charging",
+      "value": "充能中"
+    },
+    {
+      "name": "hud_armed",
+      "value": "已启用"
+    },
+    {
+      "name": "hud_locked",
+      "value": "已锁定"
+    },
+    {
+      "name": "hud_repair_selected",
+      "value": "维修选中建筑"
+    },
+    {
+      "name": "hud_sell_selected",
+      "value": "出售选中建筑"
+    },
+    {
+      "name": "hud_primary",
+      "value": "设为主要工厂"
+    },
+    {
+      "name": "hud_attack_move",
+      "value": "攻击移动"
+    },
+    {
+      "name": "hud_force_fire",
+      "value": "强制开火"
+    },
+    {
+      "name": "hud_stop",
+      "value": "停止"
+    },
+    {
+      "name": "hud_guard",
+      "value": "警戒"
+    },
+    {
+      "name": "hud_deploy",
+      "value": "部署"
+    },
+    {
+      "name": "hud_scatter",
+      "value": "散开"
+    },
+    {
+      "name": "hud_follow",
+      "value": "跟随"
+    },
+    {
+      "name": "hud_formation",
+      "value": "队形"
+    },
+    {
+      "name": "hud_repair",
+      "value": "维修模式"
+    },
+    {
+      "name": "hud_sell",
+      "value": "出售模式"
+    },
+    {
+      "name": "hud_team_number",
+      "value": "第 %d 队"
+    },
+    {
+      "name": "hud_team_size",
+      "value": "%d 个单位"
+    },
+    {
+      "name": "hud_combatants",
+      "value": "所有作战单位"
+    },
+    {
+      "name": "hud_deselect",
+      "value": "取消选择"
+    },
+    {
+      "name": "hud_selection_status",
+      "value": "×%d  ·  %d%% 生命"
+    },
+    {
+      "name": "hud_health_values",
+      "value": "生命 %d / %d"
+    },
+    {
+      "name": "hud_send",
+      "value": "发送"
+    },
+    {
+      "name": "hud_camera",
+      "value": "移动视野"
+    },
+    {
+      "name": "hud_money",
+      "value": "资金 %s"
+    }
+  ]
+}

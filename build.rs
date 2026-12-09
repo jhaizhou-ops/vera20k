@@ -30,6 +30,18 @@ fn main() {
     if target_os == "windows" {
         embed_windows_resources();
     }
+
+    // Targets without a CPAL host play through VERA's own output (one rodio
+    // mixer): the browser (src/audio/web_output.rs) and HarmonyOS
+    // (src/audio/ohos_output.rs).
+    println!("cargo::rustc-check-cfg=cfg(own_audio_output)");
+    let target_arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
+    let browser = std::env::var_os("CARGO_FEATURE_WASM").is_some()
+        && target_arch == "wasm32"
+        && target_os == "unknown";
+    if browser || target_env == "ohos" {
+        println!("cargo::rustc-cfg=own_audio_output");
+    }
 }
 
 /// `VERA20K_NETWORK_BUILD`, which decides with the package version which

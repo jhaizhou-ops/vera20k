@@ -912,7 +912,7 @@ impl GpuContext {
     }
 
     /// Whether the window currently owns a render surface.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     pub(crate) fn has_surface(&self) -> bool {
         self.surface
             .lock()
@@ -924,7 +924,7 @@ impl GpuContext {
     /// Device resources survive; no acquisition can recreate the surface until
     /// the next resumed callback explicitly restores it.
     /// https://docs.rs/winit/0.30.13/winit/application/trait.ApplicationHandler.html#method.suspended
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     pub(crate) fn suspend_surface(&mut self) {
         self.handoff.waiter().wait();
         drop(
@@ -944,7 +944,7 @@ impl GpuContext {
     /// enough, it has to be replaced.
     /// Retain the configured dimensions here: the app's existing resize owner
     /// updates the depth and offscreen targets together with the surface.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     pub(crate) fn restore_surface(&mut self) -> anyhow::Result<()> {
         self.handoff.waiter().wait();
         let slot = self

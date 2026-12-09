@@ -1,0 +1,19 @@
+{
+  "apiType": "stageMode",
+  // libvera20k_ohos.so is prebuilt by ohos/tools/build_native.sh into
+  // entry/libs/arm64-v8a; hvigor only packages it.
+  "buildOption": {},
+  "buildOptionSet": [
+    {
+      "name": "release",
+      "arkOptions": {
+        "obfuscation": {
+          "ruleOptions": { "enable": false, "files": ["./obfuscation-rules.txt"] }
+        }
+      }
+    }
+  ],
+  "targets": [
+    { "name": "default" }
+  ]
+}

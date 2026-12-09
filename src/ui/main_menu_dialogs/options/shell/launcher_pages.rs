@@ -141,7 +141,7 @@ pub(super) fn controls(
                 Check::SmoothOnlineMenus,
                 Check::ShowStringKeys,
                 Check::PerformanceStats,
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 Check::Ra2Mode,
                 Check::WideMainMenu,
             ]
@@ -202,7 +202,7 @@ pub(super) fn controls(
                 Check::CustomEndGameScore,
                 Check::CustomEndGameMovie,
                 Check::OriginalAi,
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 Check::TouchControls,
             ];
             for (i, id) in vera_checks.into_iter().enumerate() {

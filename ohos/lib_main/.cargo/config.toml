@@ -1,0 +1,13 @@
+# Cross-compiles for HarmonyOS NEXT phones, tablets and PCs (arm64).
+# OHOS_NATIVE must point at the SDK's openharmony/native folder; ohos/tools/build_native.sh sets it.
+[build]
+target = "aarch64-unknown-linux-ohos"
+
+[target.aarch64-unknown-linux-ohos]
+linker = "../tools/toolchain/aarch64-ohos-clang.cmd"
+ar = "../tools/toolchain/llvm-ar.cmd"
+
+[env]
+CC_aarch64_unknown_linux_ohos = { value = "../tools/toolchain/aarch64-ohos-clang.cmd", relative = true }
+CXX_aarch64_unknown_linux_ohos = { value = "../tools/toolchain/aarch64-ohos-clang++.cmd", relative = true }
+AR_aarch64_unknown_linux_ohos = { value = "../tools/toolchain/llvm-ar.cmd", relative = true }

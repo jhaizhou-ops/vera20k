@@ -766,17 +766,20 @@ pub(crate) fn update_super_timers(
     let frame_h = renderer.render_size(&frontend.screen).1.max(1) as f32;
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     let hud_active = crate::app::mobile_hud::active();
     #[cfg(not(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     )))]
     let hud_active = false;
     let touch_rects = hud_active.then_some(match_state.match_presentation.touch_hud_rects);
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     let fallback_dock_inset = if touch_rects.is_some_and(|rects| rects.is_empty()) {
@@ -786,6 +789,7 @@ pub(crate) fn update_super_timers(
     };
     #[cfg(not(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     )))]
     let fallback_dock_inset = 0;

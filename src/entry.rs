@@ -10,7 +10,7 @@
 //! window (working directory, logging, panic reporting) belongs here, not in
 //! `main.rs`, or Android silently skips it.
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 use anyhow::Context;
 use anyhow::Result;
 use std::ffi::OsString;
@@ -86,7 +86,7 @@ pub fn log_banner(log_path: Option<&Path>) {
 /// relative or per-user path — the log directory, `config.toml`, `VERA.INI`,
 /// saves and replays — then lands somewhere writable, and the settings folder
 /// resolves to this same directory rather than to a `HOME` that does not exist.
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 pub fn adopt_android_data_dir(dir: &Path) -> Result<()> {
     crate::util::platform_dir::set(dir.to_path_buf());
     std::fs::create_dir_all(dir)
@@ -321,6 +321,17 @@ fn run_with(
     };
     app.set_mod_switch(mod_switch);
     app.set_sim_wake(event_loop.create_proxy());
+    // OpenHarmony's winit backend is driven by Ability callbacks: `run_app`
+    // wires them and returns at once, and the handler must outlive this call.
+    // The App lives for the rest of the process; the backend terminates the
+    // Ability after `exiting`, which saves settings and replays.
+    #[cfg(target_env = "ohos")]
+    {
+        let _ = _instance_guard.map(std::mem::forget);
+        let app: &'static mut crate::app::App = Box::leak(Box::new(app));
+        event_loop.run_app(app)?;
+        return Ok(RunEnd::status(0));
+    }
     // A panic skips `exiting`, where the match replay is saved. winit stops
     // its loop and hands the panic back here (macOS and Windows catch it in
     // their callbacks; elsewhere it unwinds straight out), with `app` intact.

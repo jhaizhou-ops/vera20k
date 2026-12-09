@@ -25,6 +25,7 @@ pub(crate) use sidebar_view::ArmedSidebarEntry;
 pub(crate) use sidebar_view::append_added_grids;
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) use sidebar_view::strip_items;

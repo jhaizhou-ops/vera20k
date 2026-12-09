@@ -521,7 +521,7 @@ impl App {
         if state.match_state.match_diagnostics.is_replay_playback() {
             // Playback never services lobby/relay or routes recorded EXIT and
             // outcomes into live teardown. Keep the final battlefield visible.
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             crate::app::mobile_hud::tick(state);
             crate::app::match_runtime::sim_tick::pump_audio_service(
                 &state.platform,
@@ -557,6 +557,7 @@ impl App {
         Self::poll_spawn_actions(state);
         #[cfg(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         ))]
         crate::app::mobile_hud::tick(state);
@@ -1340,7 +1341,7 @@ impl App {
             .gpu
             .set_color_vision_matrix(state.settings.color_vision_matrix());
         // An open Options page follows the system's playback devices.
-        #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+        #[cfg(not(own_audio_output))]
         crate::app::shell_main_menu::follow_audio_outputs(
             &mut state.frontend,
             &mut state.match_state.match_presentation,

@@ -2451,6 +2451,7 @@ pub(crate) fn current_sidebar_view_hit(
     // battlefield and must not swallow tactical cursors or superweapon fires.
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     if crate::touch_hud::active() {
@@ -2466,6 +2467,7 @@ pub(crate) fn current_sidebar_view_hit(
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 fn touch_hud_sidebar_view_hit(

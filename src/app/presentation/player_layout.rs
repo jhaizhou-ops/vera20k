@@ -125,6 +125,7 @@ pub(crate) fn rebuild(
     // The browser's touch HUD plays under its own layout (`app::mobile_hud`).
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     if let Some(hud) = crate::app::mobile_hud::layout(platform) {

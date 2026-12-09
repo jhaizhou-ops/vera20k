@@ -270,11 +270,13 @@ impl App {
         // its battlefield fills the window too: never the 4:3 frame's bars.
         #[cfg(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         ))]
         let original_shape = profile.original_shape() && !crate::app::mobile_hud::active();
         #[cfg(not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )))]
         let original_shape = profile.original_shape();
@@ -1097,7 +1099,7 @@ impl App {
     /// Android: the dialog the current page has open, if any. A page whose
     /// dialog ignored the press would otherwise run the page's Back and leave
     /// the page with the dialog still in its state.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     fn android_back_cancel_dialog(state: &mut AppState, event_loop: &ActiveEventLoop) -> bool {
         // The startup-failure card has no close: its only action besides the
         // import is Quit, which is what BACK does there.
@@ -1247,6 +1249,8 @@ impl App {
             crate::app::input::keyboard::cancel(state);
             return true;
         }
+        // The mod name dialog is Android-only (opened from its Mods page).
+        #[cfg(target_os = "android")]
         if state.frontend.mods.name_dialog.is_some() {
             Self::answer_name_dialog(state, false);
             return true;
@@ -1257,7 +1261,7 @@ impl App {
     /// Android: whether the screen takes BACK at all. A screen without a Back
     /// (the loading screen, for one) drops the press: the activity never
     /// finishes the task on BACK (`input::android_back`).
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     fn android_back_consumes(state: &AppState) -> bool {
         if state.frontend.replays.playing()
             || state.frontend.shell_message_box.is_some()
@@ -1315,7 +1319,7 @@ impl App {
     /// it as the page's own Back (the sidebar's last row); the main menu asks
     /// Exit's confirmation; a movie or the credits roll take their Escape. The
     /// press is this frame's, so it can never carry into another page.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     fn android_back(state: &mut AppState, event_loop: &ActiveEventLoop) {
         // A dialog the page has open answers BACK as its Cancel before the
         // page's own Back runs, or the page would leave with the dialog open.
@@ -1377,7 +1381,7 @@ impl App {
     }
 
     /// Android: the page Back a shell page's own last sidebar row runs.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     fn android_back_page(state: &mut AppState, screen: ScreenPage) {
         use crate::app::frontend::shell_transition::ShellSlideKind;
         match screen {
@@ -1582,7 +1586,7 @@ impl App {
     /// are the Escape key's press. An open menu closes on it first; otherwise
     /// the Escape edge runs, whose binding opens the pause menu. A BACK press
     /// left over when the match ends is dropped (`input::android_back`).
-    #[cfg(any(target_os = "android", target_os = "macos"))]
+    #[cfg(any(target_os = "android", target_env = "ohos", target_os = "macos"))]
     fn escape_press_in_game(state: &mut AppState) {
         if Self::in_game_menu_owns_escape(&state.match_state.match_presentation) {
             let rules_source = crate::app::shell_rules::RulesSource::of(
@@ -2533,11 +2537,29 @@ impl App {
 }
 
 /// Camera displacement in screen pixels. The normal camera clamp runs per frame.
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", not(target_env = "ohos"))))]
 fn pan_touch_camera(input: &mut MatchInputState, dx: f32, dy: f32) {
     let zoom = input.zoom_level.max(0.01);
     let position = (input.camera_x + dx / zoom, input.camera_y + dy / zoom);
     crate::app::input::camera::set_camera_position(input, position);
+}
+
+/// HarmonyOS: routes the system back gesture / BACK key, which the Ability's
+/// interceptor queued (ohos/lib_main), exactly as Android's activity does:
+/// Escape in a match, the page's own Back in the shell.
+#[cfg(target_env = "ohos")]
+fn pump_ohos_back(app: &mut App, event_loop: &ActiveEventLoop) {
+    crate::app::input::android_back::set_in_match(
+        app.state
+            .as_ref()
+            .is_some_and(|state| state.frontend.screen == GameScreen::InGame),
+    );
+    if crate::app::input::android_back::take()
+        && let Some(state) = app.state.as_mut()
+    {
+        App::android_back(state, event_loop);
+        state.platform.window.request_redraw();
+    }
 }
 
 /// Android: turns the activity's queued pointing-device events into window events.
@@ -2592,6 +2614,8 @@ impl ApplicationHandler for App {
         // not a frame behind the system one.
         #[cfg(target_os = "android")]
         pump_android_pointer(self, _event_loop);
+        #[cfg(target_env = "ohos")]
+        pump_ohos_back(self, _event_loop);
     }
 
     /// The activity's pointer and BACK wakes. `new_events` does not run for a
@@ -2605,7 +2629,17 @@ impl ApplicationHandler for App {
         }
     }
 
-    #[cfg(not(target_os = "android"))]
+    /// HarmonyOS: the Ability's back-press interceptor wakes the loop
+    /// (ohos/lib_main), so the press is answered without other input.
+    #[cfg(target_env = "ohos")]
+    fn user_event(&mut self, event_loop: &ActiveEventLoop, (): ()) {
+        pump_ohos_back(self, event_loop);
+        if let Some(state) = self.state.as_ref() {
+            state.platform.window.request_redraw();
+        }
+    }
+
+    #[cfg(not(any(target_os = "android", target_env = "ohos")))]
     fn user_event(&mut self, _event_loop: &ActiveEventLoop, (): ()) {}
 
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
@@ -2613,7 +2647,7 @@ impl ApplicationHandler for App {
             return;
         }
         if self.state.is_some() {
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             {
                 let state = self.state.as_mut().expect("checked initialized app");
                 if let Err(error) = state.renderer.gpu.restore_surface() {
@@ -2691,14 +2725,17 @@ impl ApplicationHandler for App {
     }
 
     fn suspended(&mut self, _event_loop: &ActiveEventLoop) {
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_env = "ohos"))]
         {
             // winit requires every native render surface to be dropped before
             // this callback returns. A startup continuation owns its GPU in a
             // closure, so drop it too and restart initialization on resume.
             // https://docs.rs/winit/0.30.13/winit/application/trait.ApplicationHandler.html#method.suspended
-            self.android_pointer = Default::default();
-            let _ = crate::app::input::android_mouse::take();
+            #[cfg(target_os = "android")]
+            {
+                self.android_pointer = Default::default();
+                let _ = crate::app::input::android_mouse::take();
+            }
             self.pending_initialization = None;
             if let Some(state) = self.state.as_mut() {
                 state.renderer.gpu.suspend_surface();
@@ -2711,7 +2748,9 @@ impl ApplicationHandler for App {
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
         // Android may deliver a queued redraw after suspension. Keep focus and
         // input-release events flowing, but never render on a destroyed surface.
-        #[cfg(target_os = "android")]
+        // HarmonyOS's backend suspends the same way when the XComponent's
+        // surface goes.
+        #[cfg(any(target_os = "android", target_env = "ohos"))]
         if matches!(event, WindowEvent::RedrawRequested)
             && self
                 .state
@@ -2812,7 +2851,7 @@ impl ApplicationHandler for App {
         // mouse events its gesture means; `input::touch` owns that mapping and
         // carries the per-platform gate. Capture sessions stay input-sealed:
         // a raw touch falls through and counts as a violation below.
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(all(target_os = "linux", not(target_env = "ohos"))))]
         {
             if !shell_capture_active
                 && !hidden_run_active
@@ -2828,7 +2867,7 @@ impl ApplicationHandler for App {
                 // movie the way Escape does on desktop. An external mouse or
                 // trackpad still does not: its clicks stay consumed and ignored
                 // while a movie plays, exactly as on every other platform.
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 if matches!(touch.phase, winit::event::TouchPhase::Started)
                     && state.movie_player.is_playing()
                 {
@@ -2841,6 +2880,7 @@ impl ApplicationHandler for App {
                 let scale = state.platform.window.scale_factor();
                 #[cfg(any(
                     target_os = "android",
+                    target_env = "ohos",
                     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
                 ))]
                 if matches!(touch.phase, winit::event::TouchPhase::Started) {
@@ -2897,21 +2937,23 @@ impl ApplicationHandler for App {
                 // with taps and fires from its own button.
                 #[cfg(any(
                     target_os = "android",
+                    target_env = "ohos",
                     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
                 ))]
                 let output = crate::app::mobile_hud::aim_touch(state, output);
                 #[cfg(any(
                     target_os = "android",
+                    target_env = "ohos",
                     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
                 ))]
                 let (held, tapped) = (output.held, output.tapped);
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 let pinch = output.pinch;
                 self.dispatching_touch = true;
                 for event in output.events.into_iter().flatten() {
                     self.window_event(event_loop, _id, event);
                 }
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_env = "ohos"))]
                 if let Some(factor) = pinch
                     && let Some(state) = self.state.as_mut()
                     && crate::app::mobile_hud::gestures(state)
@@ -2929,6 +2971,7 @@ impl ApplicationHandler for App {
                 // or draws the select box; its taps pair into double taps.
                 #[cfg(any(
                     target_os = "android",
+                    target_env = "ohos",
                     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
                 ))]
                 if (held || tapped)

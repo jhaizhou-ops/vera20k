@@ -79,6 +79,7 @@ pub(crate) use dev_tools::{
 };
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) use hotkey_dispatch::{dispatch_hud_hotkey, dispatch_hud_type_select};

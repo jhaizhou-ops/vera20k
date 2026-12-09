@@ -246,7 +246,7 @@ pub(crate) fn install_world_presentation(
     // or the original sidebar and command bar, for the whole battle, so the
     // layout never changes under the player. The overlay's battlefield fills
     // the window; the original keeps the Options page's shape.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     {
         crate::touch_hud::set_enabled(settings.touch_controls());
         crate::app::App::sync_zoom_pass(platform, renderer, settings);

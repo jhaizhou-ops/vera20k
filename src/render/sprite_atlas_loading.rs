@@ -109,6 +109,20 @@ impl BrowserPictureUpload {
                 self.worker = Some((receive, Instant::now()));
                 return Ok(false);
             }
+            // HarmonyOS: off the UI thread, which the system watches.
+            #[cfg(target_env = "ohos")]
+            {
+                let (send, receive) = mpsc::channel();
+                std::thread::Builder::new()
+                    .name("picture-batch".into())
+                    .spawn(move || {
+                        let _ = send.send(group.draw());
+                    })
+                    .map_err(|error| anyhow::anyhow!("cannot start the picture decoder: {error}"))?;
+                self.worker = Some((receive, Instant::now()));
+                return Ok(false);
+            }
+            #[cfg(not(target_env = "ohos"))]
             group.draw()
         } else {
             atlas.append_pictures(device, queue, batch, std::mem::take(&mut self.keys));

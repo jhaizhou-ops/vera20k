@@ -1,0 +1,212 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "VERA20k for HarmonyOS"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "VERA20k"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "VERA20k"
+    },
+    {
+      "name": "perm_reason_INTERNET",
+      "value": "LAN games and online play"
+    },
+    {
+      "name": "hud_chat",
+      "value": "Chat"
+    },
+    {
+      "name": "hud_menu",
+      "value": "Menu"
+    },
+    {
+      "name": "hud_alert",
+      "value": "Alert"
+    },
+    {
+      "name": "hud_base",
+      "value": "Base"
+    },
+    {
+      "name": "hud_build",
+      "value": "Build"
+    },
+    {
+      "name": "hud_orders",
+      "value": "Orders"
+    },
+    {
+      "name": "hud_teams",
+      "value": "Teams"
+    },
+    {
+      "name": "hud_units",
+      "value": "Units"
+    },
+    {
+      "name": "hud_powers",
+      "value": "Supers"
+    },
+    {
+      "name": "hud_confirm",
+      "value": "Confirm"
+    },
+    {
+      "name": "hud_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "hud_select_all_type",
+      "value": "Same type"
+    },
+    {
+      "name": "hud_select",
+      "value": "Select"
+    },
+    {
+      "name": "hud_close",
+      "value": "Close"
+    },
+    {
+      "name": "hud_structures",
+      "value": "Build"
+    },
+    {
+      "name": "hud_defences",
+      "value": "Defense"
+    },
+    {
+      "name": "hud_infantry",
+      "value": "Infantry"
+    },
+    {
+      "name": "hud_vehicles",
+      "value": "Vehicle"
+    },
+    {
+      "name": "hud_aircraft",
+      "value": "Aircraft"
+    },
+    {
+      "name": "hud_power_values",
+      "value": "Power %d / %d"
+    },
+    {
+      "name": "hud_empty",
+      "value": "Nothing available"
+    },
+    {
+      "name": "hud_ready",
+      "value": "Ready"
+    },
+    {
+      "name": "hud_held",
+      "value": "On hold"
+    },
+    {
+      "name": "hud_charging",
+      "value": "Charging"
+    },
+    {
+      "name": "hud_armed",
+      "value": "Active"
+    },
+    {
+      "name": "hud_locked",
+      "value": "Locked"
+    },
+    {
+      "name": "hud_repair_selected",
+      "value": "Repair selected building"
+    },
+    {
+      "name": "hud_sell_selected",
+      "value": "Sell selected building"
+    },
+    {
+      "name": "hud_primary",
+      "value": "Make primary factory"
+    },
+    {
+      "name": "hud_attack_move",
+      "value": "Attack move"
+    },
+    {
+      "name": "hud_force_fire",
+      "value": "Force fire"
+    },
+    {
+      "name": "hud_stop",
+      "value": "Stop"
+    },
+    {
+      "name": "hud_guard",
+      "value": "Guard"
+    },
+    {
+      "name": "hud_deploy",
+      "value": "Deploy"
+    },
+    {
+      "name": "hud_scatter",
+      "value": "Scatter"
+    },
+    {
+      "name": "hud_follow",
+      "value": "Follow"
+    },
+    {
+      "name": "hud_formation",
+      "value": "Formation"
+    },
+    {
+      "name": "hud_repair",
+      "value": "Repair mode"
+    },
+    {
+      "name": "hud_sell",
+      "value": "Sell mode"
+    },
+    {
+      "name": "hud_team_number",
+      "value": "Team %d"
+    },
+    {
+      "name": "hud_team_size",
+      "value": "%d units"
+    },
+    {
+      "name": "hud_combatants",
+      "value": "All combatants"
+    },
+    {
+      "name": "hud_deselect",
+      "value": "Deselect"
+    },
+    {
+      "name": "hud_selection_status",
+      "value": "×%d  ·  %d%% health"
+    },
+    {
+      "name": "hud_health_values",
+      "value": "Health %d / %d"
+    },
+    {
+      "name": "hud_send",
+      "value": "Send"
+    },
+    {
+      "name": "hud_camera",
+      "value": "Pan camera"
+    },
+    {
+      "name": "hud_money",
+      "value": "$%s"
+    }
+  ]
+}

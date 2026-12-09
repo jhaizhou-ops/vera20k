@@ -147,6 +147,7 @@ impl SidebarSurface {
             #[cfg(any(
                 test,
                 target_os = "android",
+                target_env = "ohos",
                 all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
             ))]
             let surface = if framed {
@@ -157,6 +158,7 @@ impl SidebarSurface {
             #[cfg(not(any(
                 test,
                 target_os = "android",
+                target_env = "ohos",
                 all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
             )))]
             let _ = framed;
@@ -511,6 +513,7 @@ impl SidebarSurface {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn composite_area(
@@ -531,6 +534,7 @@ impl SidebarSurface {
     /// The frame the surfaces are laid out for.
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn frame(&self) -> SidebarFrame {
@@ -543,6 +547,7 @@ impl SidebarSurface {
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) fn touch_hud_frame(side: &str) -> crate::render::scaled_copy::RoundedFrame {
@@ -562,6 +567,7 @@ pub(crate) fn touch_hud_frame(side: &str) -> crate::render::scaled_copy::Rounded
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) const TOUCH_HUD_RADAR_FRAME: crate::render::scaled_copy::RoundedFrame =
@@ -577,6 +583,7 @@ pub(crate) const TOUCH_HUD_RADAR_FRAME: crate::render::scaled_copy::RoundedFrame
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) fn area_to_target_rect(

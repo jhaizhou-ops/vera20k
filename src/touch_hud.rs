@@ -31,7 +31,7 @@ impl Bridge {
     }
 }
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 fn bridge<T>(f: impl FnOnce(&mut Bridge) -> T) -> T {
     // The activity and game loop are on different threads. No platform calls
     // are made while this lock is held.
@@ -42,7 +42,7 @@ fn bridge<T>(f: impl FnOnce(&mut Bridge) -> T) -> T {
         .unwrap_or_else(std::sync::PoisonError::into_inner))
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_env = "ohos")))]
 fn bridge<T>(f: impl FnOnce(&mut Bridge) -> T) -> T {
     thread_local! {
         static BRIDGE: std::cell::RefCell<Bridge> = std::cell::RefCell::default();
@@ -66,7 +66,7 @@ pub fn set_active(active: bool) {
 /// begins (`loading::transitions::install_world_presentation`): whether the
 /// attached overlay plays it. A change drops what the overlay was sent and
 /// shown, so it hides.
-#[cfg(any(test, target_os = "android"))]
+#[cfg(any(test, target_os = "android", target_env = "ohos"))]
 pub(crate) fn set_enabled(enabled: bool) {
     bridge(|bridge| {
         if bridge.off == !enabled {
@@ -145,7 +145,7 @@ pub(crate) fn keep_picture(id: String, picture: Option<Rgba>) {
     });
 }
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 pub(crate) fn clear_match_pictures() {
     bridge(|bridge| {
         bridge.pictures.clear();

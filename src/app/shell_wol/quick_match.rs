@@ -499,9 +499,9 @@ fn original_game_refusal(
     Some(
         match online_original_game_changes(mod_title, assets).first()? {
             OriginalGameChange::Mod(_) => "VERA:QuickMatchNoMod",
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             OriginalGameChange::Ra2 => "VERA:QuickMatchRa2ModeAndroid",
-            #[cfg(not(target_os = "android"))]
+            #[cfg(not(any(target_os = "android", target_env = "ohos")))]
             OriginalGameChange::Ra2 => "VERA:QuickMatchRa2Mode",
             OriginalGameChange::IniRoots => "VERA:QuickMatchIniProfile",
             OriginalGameChange::Ares(_) => "VERA:QuickMatchAresSetting",

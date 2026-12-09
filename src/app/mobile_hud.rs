@@ -271,7 +271,7 @@ struct Hud {
     /// A building or a superweapon was being aimed at the last tick.
     aiming: bool,
     /// The placing building's SHP bounds, by type and theater; read once.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     placement_bounds: std::collections::HashMap<(String, String, String), Option<[i32; 4]>>,
 }
 
@@ -296,7 +296,7 @@ pub(crate) fn tick(state: &mut AppState) {
     }
     let in_game = state.frontend.screen == GameScreen::InGame
         && state.match_state.sim_runtime.runtime().is_some();
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     let replay = state.match_state.match_diagnostics.is_replay_playback();
     while let Some(line) = crate::touch_hud::take_command() {
         if !in_game {
@@ -310,9 +310,9 @@ pub(crate) fn tick(state: &mut AppState) {
             ) => {
                 apply(state, command);
             }
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             Ok(_) if !gestures(state) => {}
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             Ok(command)
                 if replay
                     && !matches!(
@@ -325,7 +325,7 @@ pub(crate) fn tick(state: &mut AppState) {
     }
     if in_game {
         draw_pictures(state);
-        if !cfg!(target_os = "android") || gestures(state) {
+        if !cfg!(any(target_os = "android", target_env = "ohos")) || gestures(state) {
             poll_long_press(state);
         }
         keep_modes(state);
@@ -337,14 +337,14 @@ pub(crate) fn tick(state: &mut AppState) {
     // Only Android's overlay moves its keys with `aimAt`; the browser page
     // keeps the usual rate.
     let publish_every =
-        if cfg!(target_os = "android") && state.match_state.input.targeting_mode.is_some() {
+        if cfg!(any(target_os = "android", target_env = "ohos")) && state.match_state.input.targeting_mode.is_some() {
             AIM_PUBLISH_EVERY_MS
         } else {
             PUBLISH_EVERY_MS
         };
     let due = PUBLISHED.with(|published| {
         let mut published = published.borrow_mut();
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_env = "ohos"))]
         if !in_game && published.in_game == Some(true) {
             crate::touch_hud::clear_match_pictures();
         }
@@ -928,7 +928,7 @@ pub(crate) fn aim_touch(
     state: &AppState,
     mut output: crate::app::input::touch::TouchOutput,
 ) -> crate::app::input::touch::TouchOutput {
-    let accepts_touch = if cfg!(target_os = "android") {
+    let accepts_touch = if cfg!(any(target_os = "android", target_env = "ohos")) {
         gestures(state)
     } else {
         active()
@@ -1126,7 +1126,7 @@ pub(crate) fn column_copy_area(
 /// cursors and `NoForceShield`), falling back to the armed superweapon's
 /// `Action=` cursor when `targeting_mode` is still armed on a frame whose
 /// cursor feedback is momentarily absent or overridden.
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 fn super_weapon_aim_cursor_id(
     input: &crate::app::input::state::MatchInputState,
     rules: Option<&crate::rules::ruleset::RuleSet>,
@@ -1154,7 +1154,7 @@ fn super_weapon_aim_cursor_id(
 /// battlefield, so the overlay can decide whether the confirm keys fit above
 /// it. None while no building is placed, or when the art gives no bounds.
 /// Android's overlay alone reads it; the browser page ignores `aimAt`.
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 fn aim_at(
     platform: &crate::app::PlatformState,
     renderer: &crate::app::renderer_state::RendererState,
@@ -1270,7 +1270,7 @@ fn snapshot(state: &mut AppState) -> Value {
         "repair": presentation.sidebar_gadget_state.repair_mode_on,
         "sell": presentation.sidebar_gadget_state.sell_mode_on,
     });
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     {
         if let Some(aim_at) = aim_at(
             &state.platform,

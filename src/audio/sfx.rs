@@ -32,12 +32,12 @@ use std::sync::{Arc, OnceLock};
 
 use rodio::Player;
 use rodio::source::EmptyCallback;
-#[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(own_audio_output))]
 use rodio::{DeviceSinkBuilder, MixerDeviceSink};
 
 #[cfg(not(any(
     feature = "video",
-    all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
+    own_audio_output
 )))]
 type SfxOutput = MixerDeviceSink;
 
@@ -46,7 +46,7 @@ type SfxOutput = MixerDeviceSink;
 /// of being sent to speakers.
 #[cfg(all(
     feature = "video",
-    not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))
+    not(own_audio_output)
 ))]
 enum SfxOutput {
     Device(MixerDeviceSink),
@@ -55,7 +55,7 @@ enum SfxOutput {
 
 #[cfg(all(
     feature = "video",
-    not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))
+    not(own_audio_output)
 ))]
 impl SfxOutput {
     fn mixer(&self) -> &rodio::mixer::Mixer {
@@ -66,8 +66,8 @@ impl SfxOutput {
     }
 }
 
-#[cfg(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))]
-type SfxOutput = crate::audio::web_output::WebAudioSink;
+#[cfg(own_audio_output)]
+type SfxOutput = crate::audio::own_output::OwnSink;
 
 use crate::assets::asset_manager::AssetManager;
 use crate::assets::aud_file;
@@ -1199,7 +1199,7 @@ pub struct SfxPlayer {
     /// rodio mixer device sink — must be kept alive or all audio stops.
     _device: SfxOutput,
     /// Set by the stream's error callback when the device goes away.
-    #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+    #[cfg(not(own_audio_output))]
     health: crate::audio::output_health::OutputHealth,
     /// The decision half: channel pool, `Priority=`, `Limit=`, pre-delay,
     /// looping leash, ramps and the many-sounds limiter.
@@ -1306,7 +1306,7 @@ const MAX_COORDINATE_REQUESTS: usize = 200;
 /// device ever rendered them. DirectSound starts a secondary buffer as it is
 /// played, so native ticks are audible. A period below the pump interval lets
 /// each cue reach the device first. Clamped to the device's supported range.
-#[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(own_audio_output))]
 fn sfx_buffer_frames(sample_rate: u32, supported: &rodio::cpal::SupportedBufferSize) -> u32 {
     let target = (sample_rate / 100).max(1).next_power_of_two();
     match *supported {
@@ -1318,7 +1318,7 @@ fn sfx_buffer_frames(sample_rate: u32, supported: &rodio::cpal::SupportedBufferS
 /// Open `device` (the output's target, `OutputHealth::for_choice`) with
 /// [`sfx_buffer_frames`], falling back to its own period when it refuses that
 /// one, and to rodio's opener when there is no device to name.
-#[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(own_audio_output))]
 fn open_sfx_sink(
     health: &crate::audio::output_health::OutputHealth,
     device: Option<rodio::cpal::Device>,
@@ -1362,9 +1362,9 @@ fn open_sfx_sink(
 
 /// The browser keeps short blocks with a deeper queue; see
 /// [`crate::audio::web_output`].
-#[cfg(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))]
+#[cfg(own_audio_output)]
 fn open_sfx_sink() -> Result<SfxOutput, String> {
-    crate::audio::web_output::WebAudioSink::open().map_err(|error| format!("{error:?}"))
+    crate::audio::own_output::OwnSink::open().map_err(|error| format!("{error:?}"))
 }
 
 impl SfxPlayer {
@@ -1377,28 +1377,28 @@ impl SfxPlayer {
     /// As [`Self::new`], on the device `saved` names (`[VERA] AudioOutput=`,
     /// blank for the system default; the browser build always uses its own).
     pub fn on_output(saved: &str) -> Option<Self> {
-        #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+        #[cfg(not(own_audio_output))]
         let (health, target) = crate::audio::output_health::OutputHealth::for_choice(
             crate::audio::output_health::parse_choice(saved),
         );
-        #[cfg(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))]
+        #[cfg(own_audio_output)]
         let _ = saved;
-        #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+        #[cfg(not(own_audio_output))]
         let opened = open_sfx_sink(&health, target);
-        #[cfg(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))]
+        #[cfg(own_audio_output)]
         let opened = open_sfx_sink();
         let device = opened
             .map_err(|e| log::error!("Failed to initialize SFX audio: {}", e))
             .ok()?;
         #[cfg(all(
             feature = "video",
-            not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))
+            not(own_audio_output)
         ))]
         let device = SfxOutput::Device(device);
 
         Some(Self {
             _device: device,
-            #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+            #[cfg(not(own_audio_output))]
             health,
             arbiter: SoundArbiter::new(0),
             coordinate_requests: Vec::with_capacity(MAX_COORDINATE_REQUESTS),
@@ -2218,7 +2218,7 @@ impl SfxPlayer {
     /// plays; the old device's queue goes with the old sink.
     #[cfg(all(
         feature = "video",
-        not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))
+        not(own_audio_output)
     ))]
     pub(crate) fn switch_to_offline(
         &mut self,
@@ -2401,7 +2401,7 @@ impl SfxPlayer {
     /// PCM quarter refill is driven by the continuous source.
     pub(crate) fn service_device_outputs(&mut self, now_ms: u64) {
         self.now_ms = now_ms;
-        #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+        #[cfg(not(own_audio_output))]
         self.reopen_lost_output(now_ms);
         self.report_finished_outputs();
         self.tick_stream_volumes(now_ms);
@@ -2409,7 +2409,7 @@ impl SfxPlayer {
 
     /// The Options pick (`[VERA] AudioOutput=`, blank for the system
     /// default); the output moves at the next service pass.
-    #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+    #[cfg(not(own_audio_output))]
     pub(crate) fn set_output_choice(&mut self, choice: Option<rodio::cpal::DeviceId>) {
         self.health.set_choice(choice);
     }
@@ -2419,7 +2419,7 @@ impl SfxPlayer {
     /// should be on. Sounds on the old stream would never finish, so they are
     /// stopped the way a world change stops them; sounds asked for from here
     /// on are heard.
-    #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+    #[cfg(not(own_audio_output))]
     fn reopen_lost_output(&mut self, now_ms: u64) {
         // An offline mixer has no device to lose; a video capture must stay
         // on the same mixer so its PCM keeps a single timeline.

@@ -1722,6 +1722,7 @@ pub(crate) fn dispatch_command_bar(
 /// endpoints, so a button does exactly what its key does.
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) fn dispatch_hud_hotkey(state: &mut AppState, command: HotkeyCommand) {
@@ -1758,6 +1759,7 @@ pub(crate) fn dispatch_hud_hotkey(state: &mut AppState, command: HotkeyCommand) 
 /// every object of the selected types on the screen.
 #[cfg(any(
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 pub(crate) fn dispatch_hud_type_select(state: &mut AppState) {

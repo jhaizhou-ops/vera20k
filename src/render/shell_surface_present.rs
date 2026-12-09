@@ -381,6 +381,11 @@ fn create_targets(
         usage: Some(wgpu::TextureUsages::TEXTURE_BINDING),
         ..Default::default()
     });
+    // The window's own format, written through its encoded-byte view, so
+    // each frame's copy into the window is between equal formats. Huawei's
+    // Maleoon driver (Pura X) loses a unorm-to-sRGB copy from a texture that
+    // is drawn again after it: the second frame's copy kept a few hundred
+    // pixels, the third none, and the main menu showed scattered dots.
     let presented_texture = device.create_texture(&wgpu::TextureDescriptor {
         texture_binding_view_dimension: None,
         label: Some("Stock shell quantized presentation surface"),
@@ -388,9 +393,9 @@ fn create_targets(
         mip_level_count: 1,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
-        format: encoded_format,
+        format: surface_format,
         usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-        view_formats: &[],
+        view_formats: super::webgl::view_formats(device, &[encoded_format]),
     });
     let presented_view = presented_texture.create_view(&wgpu::TextureViewDescriptor {
         label: Some("Stock shell quantized presentation view"),

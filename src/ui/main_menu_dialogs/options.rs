@@ -71,11 +71,11 @@ pub(crate) const HAS_HD_MAP_PREVIEWS: bool = !BROWSER;
 pub(crate) const HAS_CHECK_FOR_UPDATES: bool = !BROWSER;
 /// The column's Mods button, which opens VERA's Mods page
 /// (`ui::mods_shell`). The browser build has no Mods folder.
-pub(crate) const HAS_MODS: bool = !BROWSER;
+pub(crate) const HAS_MODS: bool = !BROWSER && !cfg!(target_env = "ohos");
 /// The Esc menu's Set Window Size button. A browser tab's canvas takes its size
 /// from the page and an Android window fills the screen, so those builds have
 /// none.
-pub(crate) const HAS_SET_WINDOW_SIZE: bool = !BROWSER && !cfg!(target_os = "android");
+pub(crate) const HAS_SET_WINDOW_SIZE: bool = !BROWSER && !cfg!(any(target_os = "android", target_env = "ohos"));
 
 /// The `[VERA] Ares=` list's rows, top to bottom; the first is the default.
 pub(crate) fn ares_choices() -> Vec<crate::util::ares_launch::AresSetting> {
@@ -1015,13 +1015,13 @@ pub(crate) enum LauncherCheckboxId {
     /// The player's damaged buildings are sent the Repair order by themselves.
     AutoRepair,
     /// Android applies the saved edition when the player next starts the app.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     Ra2Mode,
     /// The wheel changes battle view distance.
     MouseWheelZoom,
     /// Android's battles play with touch buttons in place of the sidebar and
     /// the command bar, from the next battle (`[VERA] TouchControls=`).
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     TouchControls,
     /// Alternative controls: left selects, right commands.
     RightClickOrders,
@@ -1203,7 +1203,7 @@ pub(crate) const ROWS: &[Row] = {
         ),
         row!(Gameplay, Checkbox(OriginalAi), "OriginalAI"),
         row!(Gameplay, Checkbox(AutoRepair), "AutoRepair"),
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_env = "ohos"))]
         row!(Gameplay, Checkbox(Ra2Mode), "Ra2Mode"),
         row!(Gameplay, List(Ares), "AresSetting"),
         row!(Gameplay, List(Kratos), "KratosSetting"),
@@ -1280,7 +1280,7 @@ pub(crate) const ROWS: &[Row] = {
         row!(Controls, Checkbox(RightClickOrders), "RightClickOrders"),
         row!(Controls, Checkbox(MinimapBeacons), "MinimapBeacons"),
         row!(Controls, Checkbox(MouseWheelZoom), "MouseWheelZoom"),
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_env = "ohos"))]
         row!(Controls, Checkbox(TouchControls), "TouchControls"),
         row!(Controls, Checkbox(LockCursor), "LockCursor"),
         row!(General, List(Language), "Language"),
@@ -1517,7 +1517,7 @@ impl Default for LauncherOptionsValues {
             C::RenderInterpolation,
             C::HdMapPreviews,
             C::CommanderFeedback,
-            #[cfg(target_os = "android")]
+            #[cfg(any(target_os = "android", target_env = "ohos"))]
             C::TouchControls,
         ] {
             checks[on as usize] = true;

@@ -1,0 +1,55 @@
+[package]
+name = "vera20k-ohos"
+version = "0.4.8"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "HarmonyOS (OpenHarmony) Ability entry point for the VERA20k client"
+publish = false
+
+# libvera20k_ohos.so, loaded by the ArkTS NativeAbility (ohos/app). It is its
+# own workspace so the winit OHOS fork below patches only this build: desktop,
+# Android and browser builds of the root workspace keep crates.io winit.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = ["dev-overlays"]
+dev-overlays = ["vera20k/dev-overlays"]
+
+[dependencies]
+vera20k = { path = "../..", default-features = false, features = ["ui-fonts"] }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
+openharmony-ability = { version = "=1.0.0-beta.5", features = ["keyboard", "mouse", "drag", "stylus", "api-26"] }
+openharmony-ability-derive = "=1.0.0-beta.5"
+napi-ohos = "=1.2.0"
+napi-derive-ohos = "1"
+ohos-hilog-binding = "0.1"
+anyhow = "1"
+log = "0.4"
+libc = "0.2"
+# The import of a ZIP of the game (src/import.rs); the core crate's pin.
+zip = { version = "=9.8.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[build-dependencies]
+napi-build-ohos = "1"
+
+# winit 0.30.13 plus an OpenHarmony backend (XComponent window, touch, mouse,
+# keyboard, IME), driven by openharmony-ability. Pinned to a commit.
+[patch.crates-io]
+winit = { git = "https://github.com/richerfu/winit", branch = "feat-openharmony" }
+# ohos/tools/patch_wgpu_hal.sh: the Maleoon driver fix.
+wgpu-hal = { path = "patched/wgpu-hal" }
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+# Symbols stay for hilog backtraces; DWARF would make the HAP ~570 MB.
+debug = false
+strip = "debuginfo"

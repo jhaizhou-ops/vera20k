@@ -1,0 +1,6 @@
+{
+  "modelVersion": "26.0.0",
+  "description": "VERA20k on HarmonyOS NEXT (Rust + wgpu/Vulkan via openharmony-ability)",
+  "dependencies": {},
+  "devDependencies": {}
+}

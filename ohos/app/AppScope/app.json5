@@ -1,0 +1,12 @@
+{
+  "app": {
+    // Builds may install under another identity: ohos/tools/build_hap.sh
+    // writes BUNDLE into its staged copy. versionName follows Cargo.toml.
+    "bundleName": "org.vera20k",
+    "vendor": "vera20k",
+    "versionCode": 1000,
+    "versionName": "0.4.8",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
+  }
+}

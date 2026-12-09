@@ -48,6 +48,7 @@ fn write_placement(
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -63,6 +64,7 @@ pub(crate) struct RoundedFrame {
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 struct FramedCopy {
@@ -89,6 +91,7 @@ pub(crate) struct ScaledSurface {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     framed: Option<FramedCopy>,
@@ -126,6 +129,7 @@ impl ScaledSurface {
             #[cfg(any(
                 test,
                 target_os = "android",
+                target_env = "ohos",
                 all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
             ))]
             framed: None,
@@ -138,6 +142,7 @@ impl ScaledSurface {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn with_framed(
@@ -192,6 +197,7 @@ impl ScaledSurface {
         #[cfg(any(
             test,
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         ))]
         if let Some(framed) = self.framed.as_mut() {
@@ -260,6 +266,7 @@ impl ScaledSurface {
     #[cfg(any(
         test,
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     pub(crate) fn draw_framed(
@@ -404,6 +411,7 @@ fn create_bind_group(
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 fn create_frame_params_buffer(device: &wgpu::Device, label: &str) -> wgpu::Buffer {
@@ -418,6 +426,7 @@ fn create_frame_params_buffer(device: &wgpu::Device, label: &str) -> wgpu::Buffe
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 fn srgb_channel_to_linear(channel: u8) -> f32 {
@@ -432,6 +441,7 @@ fn srgb_channel_to_linear(channel: u8) -> f32 {
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 fn write_frame_params(
@@ -466,6 +476,7 @@ fn write_frame_params(
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 fn create_framed_bgl(device: &wgpu::Device, label: &str) -> wgpu::BindGroupLayout {
@@ -509,6 +520,7 @@ fn create_framed_bgl(device: &wgpu::Device, label: &str) -> wgpu::BindGroupLayou
 #[cfg(any(
     test,
     target_os = "android",
+    target_env = "ohos",
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
 ))]
 fn create_framed_bind_group(

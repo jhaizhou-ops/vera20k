@@ -320,11 +320,13 @@ pub(crate) fn sidebar_frame(
     // thicknesses (2 px vs 4 px after 2x copy) and keeps minimap cells crisp.
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     let touch_hud = crate::app::mobile_hud::active();
     #[cfg(not(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     )))]
     let touch_hud = false;
@@ -368,6 +370,7 @@ pub(crate) fn sidebar_frame_for(
     // The browser touch HUD sizes its radar to the page's overlay.
     #[cfg(any(
         target_os = "android",
+        target_env = "ohos",
         all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
     ))]
     if let Some(percent) = crate::app::mobile_hud::sidebar_percent(platform, width) {

@@ -162,7 +162,7 @@ pub fn default_settings_dir() -> Result<PathBuf> {
     Ok(PathBuf::from("/saves/profile"))
 }
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 pub fn default_settings_dir() -> Result<PathBuf> {
     // Android has neither HOME nor a writable working directory at start-up;
     // the cdylib hands its `internal_data_path` over before anything reads a
@@ -175,7 +175,8 @@ pub fn default_settings_dir() -> Result<PathBuf> {
 
 #[cfg(not(any(
     all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"),
-    target_os = "android"
+    target_os = "android",
+    target_env = "ohos"
 )))]
 pub fn default_settings_dir() -> Result<PathBuf> {
     if cfg!(target_os = "windows") {
@@ -731,7 +732,7 @@ impl std::fmt::Display for ConfigFileError {
 fn config_candidates(working_dir: &Path, executable: &Path) -> Result<Vec<PathBuf>> {
     let root = retail_asset_root_from_executable(executable)?;
     let mut candidates = vec![working_dir.join(CONFIG_FILE_NAME)];
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     if let Some(data_dir) = crate::util::platform_dir::get() {
         let own = data_dir.join(CONFIG_FILE_NAME);
         if !candidates.contains(&own) {

@@ -1383,17 +1383,20 @@ pub(super) fn dispatch_draw_passes(
         // The touch HUD's floating column shows only its radar.
         #[cfg(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         ))]
         let hud_area = crate::app::mobile_hud::column_copy_area(match_state, surface.frame());
         #[cfg(not(any(
             target_os = "android",
+            target_env = "ohos",
             all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
         )))]
         let hud_area: Option<crate::ui::sidebar::Rect> = None;
         match hud_area {
             #[cfg(any(
                 target_os = "android",
+                target_env = "ohos",
                 all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")
             ))]
             Some(area) => surface.composite_area(

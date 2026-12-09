@@ -1112,7 +1112,7 @@ impl App {
         );
         dialog.set_languages(crate::i18n::choices(), crate::i18n::selected_language());
         // VERA's Output Device list reads the devices plugged in now.
-        #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+        #[cfg(not(own_audio_output))]
         read_audio_outputs(&mut dialog, options_profile.audio_output().to_owned());
         let launch = platform.launch_window.size();
         dialog.set_launch_window_size((launch.width, launch.height));
@@ -1207,7 +1207,7 @@ impl App {
     /// and Extensions pages sit beside it, and their last sidebar row is its
     /// Previous Page button); the opening page itself leaves, as its Back button
     /// does.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     pub(crate) fn back_from_launcher_options(state: &mut AppState) {
         use crate::ui::main_menu_dialogs::options::Category;
         let Some(mut dialog) = state.frontend.options_dialog.take() else {
@@ -3189,7 +3189,7 @@ mod status_error_tests {
 
 /// Fill `dialog`'s Output Device list with the playback devices the system has
 /// now, `saved` being the pick it shows.
-#[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(own_audio_output))]
 fn read_audio_outputs(
     dialog: &mut crate::ui::main_menu_dialogs::OptionsDialogState,
     saved: String,
@@ -3212,7 +3212,7 @@ fn read_audio_outputs(
 /// playback devices again once a second, so its Output Device list follows a
 /// default changed in the system's sound settings and devices plugged in or
 /// out. The Esc menu's settings have no Output Device list.
-#[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+#[cfg(not(own_audio_output))]
 pub(crate) fn follow_audio_outputs(
     frontend: &mut crate::app::frontend::state::FrontendState,
     presentation: &mut crate::app::presentation::state::MatchPresentationState,

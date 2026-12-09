@@ -1,0 +1,30 @@
+--- a/src/vulkan/device.rs
++++ b/src/vulkan/device.rs
+@@ -1655,18 +1655,24 @@
+             }
+         }
+ 
+-        let vk_info = vk::DescriptorSetLayoutCreateInfo::default()
+-            .bindings(&vk_bindings)
++        let mut vk_info = vk::DescriptorSetLayoutCreateInfo::default()
+             .flags(if contains_binding_arrays {
+                 vk::DescriptorSetLayoutCreateFlags::UPDATE_AFTER_BIND_POOL
+             } else {
+                 vk::DescriptorSetLayoutCreateFlags::empty()
+             });
++        if !vk_bindings.is_empty() {
++            vk_info = vk_info.bindings(&vk_bindings);
++        }
+ 
+         let mut binding_flag_info =
+             vk::DescriptorSetLayoutBindingFlagsCreateInfo::default().binding_flags(&binding_flags);
+ 
+-        let vk_info = vk_info.push_next(&mut binding_flag_info);
++        let vk_info = if binding_flags.iter().any(|flags| !flags.is_empty()) {
++            vk_info.push_next(&mut binding_flag_info)
++        } else {
++            vk_info
++        };
+ 
+         let raw = unsafe {
+             self.shared

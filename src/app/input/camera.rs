@@ -1910,7 +1910,7 @@ pub(crate) fn wheel_zoom(input: &mut MatchInputState, lines: f32) {
 
 /// Android's touch HUD pinch (`[VERA] TouchControls=`, not `MouseWheelZoom=`,
 /// lets it zoom) uses the same limits and anchoring as wheel zoom.
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_env = "ohos"))]
 pub(crate) fn pinch_zoom(input: &mut MatchInputState, factor: f32) {
     wheel_zoom(input, factor.log2() * NOTCHES_PER_DOUBLING);
 }

@@ -1320,7 +1320,7 @@ impl App {
     /// Back: a popup cancels first, the Options and Quick Match pages close as
     /// their backs do, the chat view returns to the games, and the games leave
     /// to the welcome page.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     pub(crate) fn back_pressed(state: &mut AppState) -> bool {
         if lobby::cancel_popup(state) {
             Self::clear_back_help(state);
@@ -1409,7 +1409,7 @@ impl App {
 
     /// The pointer still reads as over the control BACK came from; move it off
     /// so the status line's next paint is empty.
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_env = "ohos"))]
     fn clear_back_help(state: &mut AppState) {
         if let Some(visit) = state.frontend.wol.as_mut()
             && let Some(lobby) = visit.lobby_mut()

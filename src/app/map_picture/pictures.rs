@@ -365,6 +365,14 @@ fn start(
     request: &MapPictureRequest,
     mod_args: &[std::ffi::OsString],
 ) -> Result<std::process::Child> {
+    // A HarmonyOS app is a library in the system's app host, not a program
+    // that can start a copy of itself.
+    #[cfg(target_env = "ohos")]
+    {
+        let _ = (request, mod_args);
+        anyhow::bail!("no map-picture run on HarmonyOS");
+    }
+    #[allow(unreachable_code)]
     let executable = std::env::current_exe().context("find VERA20k's executable")?;
     let mut command = std::process::Command::new(executable);
     command

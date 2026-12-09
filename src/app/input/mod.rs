@@ -2,7 +2,7 @@
 //! command scheduling, camera, cursor, entity picking, sidebar gadget input,
 //! in-game options input, tooltips, and messages.
 
-#[cfg(any(target_os = "android", test))]
+#[cfg(any(target_os = "android", target_env = "ohos", test))]
 pub mod android_back;
 #[cfg(any(target_os = "android", test))]
 pub mod android_mouse;

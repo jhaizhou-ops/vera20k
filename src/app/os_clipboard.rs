@@ -14,19 +14,19 @@
 #[derive(Default)]
 pub(crate) struct OsClipboard {
     /// Opened on first use and kept, so a selection outlives the call.
-    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    #[cfg(any(target_os = "windows", target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
     handle: Option<arboard::Clipboard>,
 }
 
 impl OsClipboard {
     /// Put `text` on the clipboard; false when the clipboard refused it.
     pub(crate) fn copy_text(&mut self, text: &str) -> bool {
-        #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+        #[cfg(any(target_os = "windows", target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
         {
             self.with_handle(|clipboard| clipboard.set_text(text).ok())
                 .is_some()
         }
-        #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+        #[cfg(not(any(target_os = "windows", target_os = "macos", all(target_os = "linux", not(target_env = "ohos")))))]
         {
             let _ = text;
             false
@@ -35,15 +35,15 @@ impl OsClipboard {
 
     /// The clipboard's text, trimmed; `None` when it holds none.
     pub(crate) fn text(&mut self) -> Option<String> {
-        #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+        #[cfg(any(target_os = "windows", target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
         let text = self.with_handle(|clipboard| clipboard.get_text().ok());
-        #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+        #[cfg(not(any(target_os = "windows", target_os = "macos", all(target_os = "linux", not(target_env = "ohos")))))]
         let text: Option<String> = None;
         text.map(|text| text.trim().to_string())
     }
 
     /// Run `act` on the clipboard, opening it first if need be.
-    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    #[cfg(any(target_os = "windows", target_os = "macos", all(target_os = "linux", not(target_env = "ohos"))))]
     fn with_handle<T>(
         &mut self,
         act: impl FnOnce(&mut arboard::Clipboard) -> Option<T>,
